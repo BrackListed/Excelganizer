@@ -1,24 +1,20 @@
 package main
 
 import (
-	"bufio"
 	"fmt"
-	"os"
+	"log"
+	"os/exec"
 )
 
 func main() {
-	excelFile := prompt("Excel File: ")
-	fmt.Print(excelFile)
+	prompt()
 }
 
-func prompt(question string) string {
-	fmt.Println(question)
-	scanner := bufio.NewScanner(os.Stdin)
-	for scanner.Scan() {
-		return scanner.Text()
+func prompt() {
+	fmt.Println("Select a file...")
+	fileName, err := exec.Command("powershell", "-NoProfile", "-STA", "-Command", `Add-Type -AssemblyName System.Windows.Forms; $f = New-Object System.Windows.Forms.OpenFileDialog; $f.ShowHelp = $true; if ($f.ShowDialog() -eq 'OK') { $f.FileName }`).Output() //Powershell command to open the file selector and returns a filename that includes directory
+	if err != nil {
+		log.Println("Error opening the file selector & retrieving the filename: ", err.Error())
 	}
-	if err := scanner.Err(); err != nil {
-		os.Exit(1)
-	}
-	return ""
+	fmt.Println(string(fileName))
 }
