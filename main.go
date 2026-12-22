@@ -1,7 +1,6 @@
 package main
 
 import (
-	"bytes"
 	xml "encoding/xml"
 	"fmt"
 	"log"
@@ -24,14 +23,25 @@ func prompt() string {
 	return string(fileName)
 }
 
+type Cell struct {
+	Value string `xml:"v"` //says <v>
+}
+
+type Row struct {
+	Row []Cell `xml:"c"` //says <c>
+}
+
+type Worksheet struct {
+	SheetData []Row `xml:"sheetData"` //basically says <sheetData>
+}
+
 func analyzeFile(fileName string) {
+	var v Worksheet
 	fileName = strings.TrimSpace(fileName)
 	file, err := os.ReadFile(fileName)
-	var v any
 	if err != nil {
 		log.Println("Error reading file: ", err.Error())
 	}
-	read := bytes.NewReader(file)
-	test := xml.NewDecoder(read)
-	fmt.Println(test.Decode(&v))
+	xml.Unmarshal(file, &v)
+	fmt.Println(v)
 }
