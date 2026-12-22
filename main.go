@@ -1,6 +1,8 @@
 package main
 
 import (
+	"bytes"
+	xml "encoding/xml"
 	"fmt"
 	"log"
 	"os"
@@ -10,7 +12,7 @@ import (
 
 func main() {
 	fileName := prompt()
-	messyContent := analyzeFile(fileName)
+	analyzeFile(fileName)
 }
 
 func prompt() string {
@@ -22,13 +24,14 @@ func prompt() string {
 	return string(fileName)
 }
 
-func analyzeFile(fileName string) string {
-	var messyContent string
+func analyzeFile(fileName string) {
 	fileName = strings.TrimSpace(fileName)
 	file, err := os.ReadFile(fileName)
+	var v any
 	if err != nil {
 		log.Println("Error reading file: ", err.Error())
 	}
-	messyContent = string(file)
-	return messyContent
+	read := bytes.NewReader(file)
+	test := xml.NewDecoder(read)
+	fmt.Println(test.Decode(&v))
 }
